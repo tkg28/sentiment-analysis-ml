@@ -1,32 +1,21 @@
-import sys
-
 import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
-MODEL_PATH = "model"
-LABEL_NAMES = ["ネガティブ", "ニュートラル", "ポジティブ"]
-MAX_LENGTH = 128  # 学習のときと同じ長さで切る
+MODEL_PATH = "./model"
 
+tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
+model = AutoModelForSequenceClassification.from_pretrained(MODEL_PATH)
+model.eval()
 
-def predict(text, tokenizer, model):
-    inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=MAX_LENGTH)
+labels = ["ネガティブ", "ニュートラル", "ポジティブ"]
+
+def predict(text):
+    inputs = tokenizer(text, return_tensors="pt", truncation=True, padding=True)
     with torch.no_grad():
         logits = model(**inputs).logits
-    probs = torch.softmax(logits, dim=-1)[0]  # 3クラスの確率（足すと 1）
-    best = int(torch.argmax(probs))
-    return LABEL_NAMES[best], float(probs[best])
-
-
-def main():
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-    model = AutoModelForSequenceClassification.from_pretrained(MODEL_PATH)
-    model.eval()
-
-    texts = sys.argv[1:] or ["このホテルは最高！"]
-    for text in texts:
-        label, confidence = predict(text, tokenizer, model)
-        print(f"{label}\t{confidence:.3f}\t{text}")
-
+    pred = torch.argmax(logits).item()
+    return labels[pred]
 
 if __name__ == "__main__":
-    main()
+    text = "このホテルは最高！"
+    print(predict(text))

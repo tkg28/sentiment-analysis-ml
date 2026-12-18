@@ -1,0 +1,9 @@
+# 学習で作られるもの（大きいので Git に入れない）
+model/
+results/
+
+# 学習データ（README の「データ」を参照）
+data/*.csv
+
+__pycache__/
+.venv/

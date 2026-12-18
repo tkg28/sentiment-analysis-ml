@@ -1,0 +1,10 @@
+# Python 3.12 で動くことを確かめた版
+torch==2.16.0
+transformers==5.27.1
+accelerate==1.16.0
+datasets==5.2.0
+pandas==3.1.2
+scikit-learn==1.10.0
+# 日本語の BERT のトークナイザーが、文を単語に分けるのに使う（MeCab と辞書）
+fugashi==1.5.2
+unidic-lite==1.0.8
